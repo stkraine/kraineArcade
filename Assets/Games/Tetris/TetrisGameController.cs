@@ -1,14 +1,12 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Unity integration layer for Tetris: reads keyboard and touch input, applies gravity,
 /// and keeps pause and best-score state. <see cref="TetrisView"/> draws the result.
 /// </summary>
 [RequireComponent(typeof(TetrisView))]
-public class TetrisGameController : MonoBehaviour
+public class TetrisGameController : GameShell
 {
-    public const string BestScoreKey = "Tetris.BestScore";
     private const float SoftDropInterval = 0.05f;
 
     [Header("Config")]
@@ -17,8 +15,10 @@ public class TetrisGameController : MonoBehaviour
     public bool useRandomSeed = true;
 
     public TetrisGame Game { get; private set; }
-    public bool IsPaused { get; private set; }
-    public int BestScore { get; private set; }
+
+    public override string GameId => "Tetris";
+    public override int CurrentScore => Game.Score;
+    public override bool IsOver => Game != null && Game.IsGameOver;
 
     private readonly KeyRepeater _shift = new KeyRepeater(0.167f, 0.033f);
     private TetrisView _view;
@@ -28,7 +28,6 @@ public class TetrisGameController : MonoBehaviour
     private void Awake()
     {
         Application.targetFrameRate = 60;
-        BestScore = PlayerPrefs.GetInt(BestScoreKey, 0);
         _view = GetComponent<TetrisView>();
         _view.Build(this);
         Restart();
@@ -37,7 +36,9 @@ public class TetrisGameController : MonoBehaviour
     public void Restart()
     {
         Game = new TetrisGame(useRandomSeed ? (int?)null : randomSeed, startLevel);
-        IsPaused = false;
+        Game.PieceLocked += _view.OnLocked;
+        BeginRun();
+        _view.OnRestart();
         _fallTimer = 0f;
         _softDropTimer = 0f;
     }
@@ -53,26 +54,18 @@ public class TetrisGameController : MonoBehaviour
     public void HardDrop()
     {
         if (!CanAct) return;
+        var piece = Game.ActivePiece.Clone();
+        int ghost = Game.Board.GetGhostY(piece);
+        int distance = piece.Position.Y - ghost;
+        piece.Position = new GridPosition(piece.Position.X, ghost);
+        _view.OnHardDrop(piece.GetCells(), distance, piece.Type);
         Game.HardDrop();
         _fallTimer = 0f;
     }
 
-    public void SetPaused(bool paused) => IsPaused = paused && !Game.IsGameOver;
-
-    public void QuitToMenu()
-    {
-        SaveBestScore();
-        SceneManager.LoadScene(SceneNames.Home);
-    }
-
     private void Update()
     {
-        // Escape is the Android back button.
-        if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P))
-        {
-            if (Game.IsGameOver) QuitToMenu();
-            else SetPaused(!IsPaused);
-        }
+        UpdateShell();
 
         if (CanAct)
         {
@@ -81,8 +74,7 @@ public class TetrisGameController : MonoBehaviour
             Game.Tick(Time.deltaTime);
         }
 
-        if (Game.Score > BestScore) BestScore = Game.Score;
-        if (Game.IsGameOver) SaveBestScore();
+        TrackScore();
         _view.Render();
     }
 
@@ -96,12 +88,12 @@ public class TetrisGameController : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.Space)) HardDrop();
 
         int direction = 0;
-        if (Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.A) || _view.LeftButton.IsHeld) direction = -1;
-        else if (Input.GetKey(KeyCode.RightArrow) || Input.GetKey(KeyCode.D) || _view.RightButton.IsHeld) direction = 1;
+        if (Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.A) || _view.Pad.IsHeld(_view.LeftKey)) direction = -1;
+        else if (Input.GetKey(KeyCode.RightArrow) || Input.GetKey(KeyCode.D) || _view.Pad.IsHeld(_view.RightKey)) direction = 1;
         for (int steps = _shift.Update(direction, deltaSeconds); steps > 0; steps--)
             Game.Move(direction, 0);
 
-        if (Input.GetKey(KeyCode.DownArrow) || Input.GetKey(KeyCode.S) || _view.SoftDropButton.IsHeld)
+        if (Input.GetKey(KeyCode.DownArrow) || Input.GetKey(KeyCode.S) || _view.Pad.IsHeld(_view.SoftDropKey))
         {
             _softDropTimer -= deltaSeconds;
             if (_softDropTimer <= 0f)
@@ -129,17 +121,5 @@ public class TetrisGameController : MonoBehaviour
                 break;
             }
         }
-    }
-
-    private void SaveBestScore()
-    {
-        if (BestScore <= PlayerPrefs.GetInt(BestScoreKey, 0)) return;
-        PlayerPrefs.SetInt(BestScoreKey, BestScore);
-        PlayerPrefs.Save();
-    }
-
-    private void OnApplicationPause(bool pauseStatus)
-    {
-        if (pauseStatus && Game != null) SetPaused(true);
     }
 }

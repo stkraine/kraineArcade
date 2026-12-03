@@ -124,3 +124,24 @@ public class TetrisRulesTests
             if (x != except) game.Board.SetCell(x, y, TetrominoType.I);
     }
 }
+
+[TestFixture]
+public class PieceLockTests
+{
+    [Test]
+    public void LineClear_ReportsRowsAndPoints()
+    {
+        var game = new TetrisGame(1);
+        for (int x = 0; x < 10; x++) game.Board.SetCell(x, 0, TetrominoType.I);
+        for (int x = 3; x < 7; x++) game.Board.SetCell(x, 0, null);
+        game.SetActivePiece(new Tetromino(TetrominoType.I));
+        PieceLock info = null;
+        game.PieceLocked += locked => info = locked;
+
+        int dropped = game.HardDrop();
+
+        CollectionAssert.AreEqual(new[] { 0 }, info.Rows);
+        Assert.AreEqual(100, info.Points);
+        Assert.AreEqual(100 + dropped * 2, game.Score);
+    }
+}
