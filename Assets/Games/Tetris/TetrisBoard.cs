@@ -29,6 +29,12 @@ public class TetrisBoard
         return _cells[x, y];
     }
 
+    /// <summary>Directly sets a cell; used to set up board scenarios.</summary>
+    public void SetCell(int x, int y, TetrominoType? type)
+    {
+        if (IsInside(x, y)) _cells[x, y] = type;
+    }
+
     public bool IsInside(int x, int y)
     {
         return x >= 0 && x < Width && y >= 0 && y < TotalHeight;

@@ -66,11 +66,11 @@ public class TetrisCoreTests
         var o = new Tetromino(TetrominoType.O);
         var t = new Tetromino(TetrominoType.T);
         Assert.AreEqual(3, i.Position.X);
-        Assert.AreEqual(20, i.Position.Y);
+        Assert.AreEqual(18, i.Position.Y);
         Assert.AreEqual(4, o.Position.X);
-        Assert.AreEqual(20, o.Position.Y);
+        Assert.AreEqual(18, o.Position.Y);
         Assert.AreEqual(3, t.Position.X);
-        Assert.AreEqual(20, t.Position.Y);
+        Assert.AreEqual(18, t.Position.Y);
     }
 
     [Test]

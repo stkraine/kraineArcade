@@ -38,37 +38,20 @@ sudo apt install -y libgtk-3-0 libnss3 libasound2 libxcb-xinerama0 libxss1 libxt
 ## 3. Install a Unity Editor
 
 1. In Unity Hub, go to **Installs** → **Install Editor**.
-2. Install a **Unity LTS** version. Because this repository does not currently commit `ProjectVersion.txt`, there is no pinned Editor version in git.
-   - Start with a recent **2022.3 LTS** or **2021.3 LTS** Editor unless the team specifies otherwise.
-   - If a `ProjectSettings/ProjectVersion.txt` file is added later, use that exact version.
+2. Install the version pinned in `ProjectSettings/ProjectVersion.txt` (currently **6000.6.8f1**).
 3. (Optional, for later device testing) Add modules such as **Android Build Support** (SDK/NDK/OpenJDK) and/or **iOS Build Support** if you plan to produce mobile builds from a supported environment. Android emulation/build setup on Ubuntu is outside the core "desktop simulation" flow but useful before store release.
 
 ## 4. Open the Project
 
-This repository currently includes Unity content under `Assets/` (for example, `Assets/Games/Tetris/`, `Assets/SharedLibrary/`, `Assets/UI/`, `Assets/Tests/`), but it may **not** include full Unity project metadata such as `ProjectSettings/` and `Packages/manifest.json`.
-
-### If the repo contains a complete Unity project
-If you see `ProjectSettings/ProjectVersion.txt` and `Packages/manifest.json` in the checkout:
-
 1. In Unity Hub, click **Open** → **Add project from disk**.
 2. Select the repository root (`kraineArcade`).
 3. Open it with the matching Editor version.
-
-### If Unity project metadata is missing (bootstrap workflow)
-If Hub reports that the folder is not a valid Unity project:
-
-1. In Unity Hub, create a **new Unity project** (a 2D/mobile-oriented template is a reasonable starting point) using your installed LTS Editor. Choose a location *outside* the repo or a temporary location.
-2. Close Unity.
-3. Copy or merge this repository's `Assets/` folders into the new project's root (preserving folder structure). If the new project already has an `Assets/` folder, merge carefully and avoid overwriting template files you still need.
-4. Reopen the new project in Unity and let it import assets/compile scripts.
-5. Create or open a scene that wires up the gameplay/UI you want to test (scene setup may be required depending on what is currently committed).
-
-> **Tip:** Once the team agrees on an Editor version and project settings, commit `ProjectSettings/` and `Packages/manifest.json` (and the relevant `.unity` scenes) so future developers can open the repo directly.
+4. Open `Assets/UI/HomeScreen.unity` and press **Play**.
 
 ## 5. Run the App in Desktop "Simulation"
 
 ### A. Play Mode (functional testing)
-1. Open the relevant scene in the Project window.
+1. Open `Assets/UI/HomeScreen.unity` in the Project window.
 2. Press **Play** in the Unity Editor toolbar.
 3. Use the **Game** view to interact with the app. Check the **Console** window for errors/warnings.
 
