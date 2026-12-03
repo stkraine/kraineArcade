@@ -1,219 +1,57 @@
 using UnityEngine;
-using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
-/// Controller for the main Home Screen UI. This acts as the central menu hub.
-/// Builds a basic runtime GUI when UI references are not assigned in the scene,
-/// and uses the AssetManager to access shared functionality.
+/// The arcade's main menu. Builds its UI at runtime and opens the selected game's scene.
 /// </summary>
 public class HomeScreenController : MonoBehaviour
 {
-    [Header("Optional UI References (auto-built at runtime if unset)")]
-    public Text titleText;
-    public Text searchInputText;
-    public Text statusText;
-    public Button selectGameButton;
-
-    private const string DefaultTitle = "Kraine Arcade";
-    private const string DefaultSubtitle = "Select a game to play";
+    public Button PlayTetrisButton { get; private set; }
 
     private void Start()
     {
-        EnsureEventSystem();
-        EnsureBasicGui();
+        Application.targetFrameRate = 60;
+        var root = UiFactory.CreateScreen("HomeScreenCanvas");
 
-        // --- Integration Test Hook ---
-        // We test here that the shared manager is accessible.
-        if (AssetManager.Instance == null)
+        UiFactory.Place(UiFactory.CreateText(root, "Kraine Arcade", 104, Color.white).rectTransform,
+            0, 220, UiFactory.Width, 140);
+        UiFactory.Place(UiFactory.CreateText(root, "Select a game to play", 44, UiFactory.Muted, FontStyle.Normal).rectTransform,
+            0, 370, UiFactory.Width, 70);
+
+        var card = UiFactory.CreateImage(root, "TetrisCard", UiFactory.Panel).rectTransform;
+        UiFactory.Place(card, 140, 560, 800, 760);
+
+        // Logo: a T piece and an S piece.
+        DrawBlocks(card, TetrominoType.T, 160, 90);
+        DrawBlocks(card, TetrominoType.S, 400, 170);
+
+        UiFactory.Place(UiFactory.CreateText(card, "Tetris", 80, Color.white).rectTransform, 0, 370, 800, 100);
+        int best = PlayerPrefs.GetInt(TetrisGameController.BestScoreKey, 0);
+        UiFactory.Place(UiFactory.CreateText(card, "Best score  " + best, 40, UiFactory.Muted, FontStyle.Normal).rectTransform,
+            0, 480, 800, 60);
+
+        PlayTetrisButton = UiFactory.CreateButton(card, "PlayTetrisButton", "PLAY", UiFactory.Accent, 52);
+        UiFactory.Place((RectTransform)PlayTetrisButton.transform, 150, 590, 500, 120);
+        PlayTetrisButton.onClick.AddListener(() => SceneManager.LoadScene(SceneNames.Tetris));
+
+        UiFactory.Place(UiFactory.CreateText(root, "More games coming soon", 36, UiFactory.Muted, FontStyle.Normal).rectTransform,
+            0, 1420, UiFactory.Width, 60);
+    }
+
+    private void Update()
+    {
+        // Escape is the Android back button.
+        if (Input.GetKeyDown(KeyCode.Escape)) Application.Quit();
+    }
+
+    private static void DrawBlocks(Transform parent, TetrominoType type, float x, float y)
+    {
+        const float size = 80f;
+        foreach (var cell in Tetromino.GetLocalCells(type, RotationState.North))
         {
-            Debug.LogError("HomeScreenController failed integration test: AssetManager is null!");
-            SetStatus("AssetManager not found. Shared services unavailable.");
+            var block = UiFactory.CreateImage(parent, "Block", TetrisView.PieceColor(type)).rectTransform;
+            UiFactory.Place(block, x + cell.X * size, y + (3 - cell.Y) * size, size - 6, size - 6);
         }
-        else
-        {
-            Debug.Log("HomeScreenController initialized successfully. Integration Test Passed: Shared Library Linked.");
-        }
-
-        SetupSearchFunction();
-    }
-
-    private void SetupSearchFunction()
-    {
-        // Connect UI elements to logic
-        if (selectGameButton != null)
-        {
-            selectGameButton.onClick.RemoveListener(OnSelectGame);
-            selectGameButton.onClick.AddListener(OnSelectGame);
-        }
-        else
-        {
-            Debug.LogWarning("HomeScreenController: selectGameButton is not assigned; no game selection action wired.");
-        }
-    }
-
-    public void OnSelectGame()
-    {
-        SetStatus("Loading Tetris...");
-
-        if (AssetManager.Instance == null)
-        {
-            Debug.LogError("Could not select game: AssetManager is null.");
-            SetStatus("Cannot load game: AssetManager unavailable.");
-            return;
-        }
-
-        // Example: Fetching a game asset via the shared manager
-        object gameAsset = AssetManager.Instance.LoadAsset("TETRIS_GAME_MODULE");
-
-        if (gameAsset != null)
-        {
-            Debug.Log("Navigating to game module using AssetManager.");
-            SetStatus("Tetris module ready. Scene loading is not wired yet.");
-            // Logic to load the game scene/module would go here
-        }
-        else
-        {
-            Debug.LogError("Could not find the game module asset!");
-            SetStatus("Could not find Tetris module.");
-        }
-    }
-
-    private void SetStatus(string message)
-    {
-        if (statusText != null)
-            statusText.text = message;
-    }
-
-    private void EnsureEventSystem()
-    {
-        if (FindObjectOfType<EventSystem>() != null)
-            return;
-
-        var es = new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
-        DontDestroyOnLoad(es);
-        Debug.Log("HomeScreenController created a default EventSystem for UI input.");
-    }
-
-    private void EnsureBasicGui()
-    {
-        // If key elements are already wired (e.g., from a scene/prefab), keep them.
-        if (titleText != null && selectGameButton != null)
-            return;
-
-        Canvas canvas = GetComponentInParent<Canvas>();
-        if (canvas == null)
-            canvas = CreateCanvas();
-
-        RectTransform root = CreatePanel(canvas.transform, "HomeScreenPanel",
-            new Color(0.08f, 0.1f, 0.14f, 1f));
-
-        if (titleText == null)
-            titleText = CreateText(root, "TitleText", DefaultTitle, 42, FontStyle.Bold, TextAnchor.MiddleCenter);
-
-        CreateText(root, "SubtitleText", DefaultSubtitle, 22, FontStyle.Normal, TextAnchor.MiddleCenter);
-
-        if (searchInputText == null)
-            searchInputText = CreateText(root, "SearchPlaceholderText", "Search: (coming soon)", 18, FontStyle.Italic, TextAnchor.MiddleCenter);
-
-        if (selectGameButton == null)
-            selectGameButton = CreateButton(root, "TetrisButton", "Play Tetris");
-
-        if (statusText == null)
-            statusText = CreateText(root, "StatusText", "Welcome to the arcade.", 18, FontStyle.Normal, TextAnchor.MiddleCenter);
-    }
-
-    private static Canvas CreateCanvas()
-    {
-        var canvasGo = new GameObject("HomeScreenCanvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-        var canvas = canvasGo.GetComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-
-        var scaler = canvasGo.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1080, 1920);
-        scaler.matchWidthOrHeight = 0.5f;
-
-        return canvas;
-    }
-
-    private static RectTransform CreatePanel(Transform parent, string name, Color color)
-    {
-        var panelGo = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(VerticalLayoutGroup));
-        panelGo.transform.SetParent(parent, false);
-
-        var image = panelGo.GetComponent<Image>();
-        image.color = color;
-
-        var rect = panelGo.GetComponent<RectTransform>();
-        rect.anchorMin = Vector2.zero;
-        rect.anchorMax = Vector2.one;
-        rect.offsetMin = Vector2.zero;
-        rect.offsetMax = Vector2.zero;
-
-        var layout = panelGo.GetComponent<VerticalLayoutGroup>();
-        layout.padding = new RectOffset(48, 48, 80, 80);
-        layout.spacing = 24f;
-        layout.childAlignment = TextAnchor.UpperCenter;
-        layout.childControlWidth = true;
-        layout.childControlHeight = true;
-        layout.childForceExpandWidth = true;
-        layout.childForceExpandHeight = false;
-
-        return rect;
-    }
-
-    private static Text CreateText(Transform parent, string name, string content, int fontSize, FontStyle style, TextAnchor anchor)
-    {
-        var go = new GameObject(name, typeof(RectTransform), typeof(Text), typeof(LayoutElement));
-        go.transform.SetParent(parent, false);
-
-        var text = go.GetComponent<Text>();
-        text.text = content;
-        text.fontSize = fontSize;
-        text.fontStyle = style;
-        text.alignment = anchor;
-        text.color = Color.white;
-        text.horizontalOverflow = HorizontalWrapMode.Wrap;
-        text.verticalOverflow = VerticalWrapMode.Overflow;
-        text.font = GetBuiltinFont();
-
-        var layout = go.GetComponent<LayoutElement>();
-        layout.preferredHeight = Mathf.Max(36, fontSize * 1.6f);
-
-        return text;
-    }
-
-    private static Button CreateButton(Transform parent, string name, string label)
-    {
-        var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement));
-        go.transform.SetParent(parent, false);
-
-        var image = go.GetComponent<Image>();
-        image.color = new Color(0.2f, 0.45f, 0.85f, 1f);
-
-        var button = go.GetComponent<Button>();
-        button.targetGraphic = image;
-
-        var layout = go.GetComponent<LayoutElement>();
-        layout.preferredHeight = 72f;
-
-        var labelText = CreateText(go.transform, "Label", label, 26, FontStyle.Bold, TextAnchor.MiddleCenter);
-        var labelRect = labelText.GetComponent<RectTransform>();
-        labelRect.anchorMin = Vector2.zero;
-        labelRect.anchorMax = Vector2.one;
-        labelRect.offsetMin = Vector2.zero;
-        labelRect.offsetMax = Vector2.zero;
-
-        return button;
-    }
-
-    private static Font GetBuiltinFont()
-    {
-        // Unity 6+ commonly provides LegacyRuntime.ttf; older projects may have Arial.ttf.
-        Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        if (font == null)
-            font = Resources.GetBuiltinResource<Font>("Arial.ttf");
-        return font;
     }
 }

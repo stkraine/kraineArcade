@@ -16,14 +16,26 @@ Initial Tetris bringup for [issue #4](https://github.com/stkraine/kraineArcade/i
 - **Scoring**: basic guideline-style scoring (singles–tetris, soft/hard drop, combos, back-to-back, level from lines)
 - **T-spin detection**: 3-corner rule (bringup); T-spin mini is a simplified approximation to refine
 - **Game over**: spawn overlap / lock completely above visible playfield
-- **Unity integration**: `TetrisGameController` MonoBehaviour with input/gravity hooks
+- **Playable scene**: `Tetris.unity`, drawn at runtime by `TetrisView`, opened from the home screen
+- **Screens**: pause, game over / play again, saved best score
+- **Touch controls**: move, soft drop, hard drop, rotate both ways, hold
+
+## Controls
+| Action | Keyboard | Touch |
+|---|---|---|
+| Move | Left/Right or A/D | arrows (hold to repeat) |
+| Soft drop | Down or S | down arrow |
+| Hard drop | Space | DROP |
+| Rotate clockwise / counter | Up or X / Z or Left Ctrl | ROTATE R / ROTATE L |
+| Hold | C or Left Shift | HOLD |
+| Pause / back | P or Escape | PAUSE |
 
 ## Not yet implemented / follow-ups
-- Full rendering (tilemap/sprites/UI), audio, and scene wiring
-- Complete T-spin mini corner/pointing-side rules and all scoring edge cases
+- Audio, animations and line-clear effects
 - IRS/IHS, configurable DAS/ARR/ARE, multiple lock-down modes
 - Marathon/40 Lines/Ultra modes, level speed tables matching a specific guideline version exactly
-- Multiplayer/garbage, polished mobile controls, accessibility, and full test coverage in Unity Test Runner
+- Multiplayer/garbage, swipe gestures, accessibility
+- Testing on physical Android/iOS devices
 
 ## Tests
-See `Tests/TetrisCoreTests.cs` for NUnit tests covering bag behavior, board basics, spawn, hold, and core game operations.
+`Assets/Tests/EditMode/` covers the core rules (shapes, spawn, rotation, scoring, lock delay); `Assets/Tests/PlayMode/` drives the home screen to game over and back.

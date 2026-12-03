@@ -27,11 +27,16 @@ public class TetrisGame
 
     public const int PreviewCount = 6;
 
+    private readonly int _startLevel;
+    private bool _lockDelayStarted;
+    private int _lowestRow;
+
     public TetrisGame(int? seed = null, int startLevel = 1)
     {
         Board = new TetrisBoard();
         Randomizer = new SevenBagRandomizer(seed);
-        Level = Math.Max(1, startLevel);
+        _startLevel = Math.Max(1, startLevel);
+        Level = _startLevel;
         SpawnNext();
     }
 
@@ -45,17 +50,51 @@ public class TetrisGame
     {
         HoldUsed = false;
         var type = Randomizer.Next();
+        return EnterPiece(type);
+    }
+
+    private bool EnterPiece(TetrominoType type)
+    {
         ActivePiece = new Tetromino(type);
-        LockDelayTimer = 0f;
-        LockResetCount = 0;
-        LastActionWasRotation = false;
-        LastKickIndex = 0;
+        ResetPieceState();
         if (!Board.CanPlace(ActivePiece))
         {
             IsGameOver = true;
             return false;
         }
+        // Guideline: a new piece immediately drops one row into view if nothing blocks it.
+        var below = new GridPosition(ActivePiece.Position.X, ActivePiece.Position.Y - 1);
+        if (Board.CanPlace(type, ActivePiece.Rotation, below))
+        {
+            ActivePiece.Position = below;
+            _lowestRow = LowestRow();
+        }
         return true;
+    }
+
+    private void ResetPieceState()
+    {
+        LockDelayTimer = 0f;
+        LockResetCount = 0;
+        LastActionWasRotation = false;
+        LastKickIndex = 0;
+        _lockDelayStarted = false;
+        _lowestRow = LowestRow();
+    }
+
+    private int LowestRow()
+    {
+        int lowest = int.MaxValue;
+        foreach (var cell in ActivePiece.GetCells())
+            lowest = Math.Min(lowest, cell.Y);
+        return lowest;
+    }
+
+    /// <summary>Replaces the falling piece; used to set up board scenarios.</summary>
+    public void SetActivePiece(Tetromino piece)
+    {
+        ActivePiece = piece;
+        ResetPieceState();
     }
 
     public bool Move(int dx, int dy)
@@ -66,7 +105,7 @@ public class TetrisGame
         if (!Board.CanPlace(moved)) return false;
         ActivePiece = moved;
         LastActionWasRotation = false;
-        OnSuccessfulMoveOrRotate();
+        OnSuccessfulMoveOrRotate(dy == 0);
         return true;
     }
 
@@ -112,7 +151,7 @@ public class TetrisGame
                 ActivePiece.Position = origin;
                 LastActionWasRotation = true;
                 LastKickIndex = i;
-                OnSuccessfulMoveOrRotate();
+                OnSuccessfulMoveOrRotate(true);
                 return true;
             }
         }
@@ -123,28 +162,10 @@ public class TetrisGame
     {
         if (IsGameOver || ActivePiece == null || HoldUsed) return false;
         var current = ActivePiece.Type;
-        if (HoldPiece.HasValue)
-        {
-            var swap = HoldPiece.Value;
-            HoldPiece = current;
-            ActivePiece = new Tetromino(swap);
-        }
-        else
-        {
-            HoldPiece = current;
-            ActivePiece = new Tetromino(Randomizer.Next());
-        }
+        var next = HoldPiece ?? Randomizer.Next();
+        HoldPiece = current;
         HoldUsed = true;
-        LockDelayTimer = 0f;
-        LockResetCount = 0;
-        LastActionWasRotation = false;
-        LastKickIndex = 0;
-        if (!Board.CanPlace(ActivePiece))
-        {
-            IsGameOver = true;
-            return false;
-        }
-        return true;
+        return EnterPiece(next);
     }
 
     /// <summary>
@@ -153,16 +174,11 @@ public class TetrisGame
     public void Tick(float deltaSeconds)
     {
         if (IsGameOver || ActivePiece == null) return;
-        if (IsGrounded())
-        {
-            LockDelayTimer += deltaSeconds;
-            if (LockDelayTimer >= TetrisGuideline.LockDelaySeconds)
-                LockActivePiece();
-        }
-        else
-        {
-            LockDelayTimer = 0f;
-        }
+        if (!IsGrounded()) return;
+        _lockDelayStarted = true;
+        LockDelayTimer += deltaSeconds;
+        if (LockDelayTimer >= TetrisGuideline.LockDelaySeconds || LockResetCount >= TetrisGuideline.MaxLockResets)
+            LockActivePiece();
     }
 
     public bool IsGrounded()
@@ -172,10 +188,18 @@ public class TetrisGame
             new GridPosition(ActivePiece.Position.X, ActivePiece.Position.Y - 1));
     }
 
-    private void OnSuccessfulMoveOrRotate()
+    private void OnSuccessfulMoveOrRotate(bool countsAsReset)
     {
-        // Move reset lock delay (15 moves) per guideline modern behavior
-        if (IsGrounded() && LockResetCount < TetrisGuideline.MaxLockResets)
+        int lowest = LowestRow();
+        if (lowest < _lowestRow)
+        {
+            // Reaching a new lowest row restores the full lock delay and reset allowance.
+            _lowestRow = lowest;
+            _lockDelayStarted = false;
+            LockDelayTimer = 0f;
+            LockResetCount = 0;
+        }
+        else if (countsAsReset && _lockDelayStarted && LockResetCount < TetrisGuideline.MaxLockResets)
         {
             LockDelayTimer = 0f;
             LockResetCount++;
@@ -206,12 +230,26 @@ public class TetrisGame
         return Board.CountOccupiedCorners(center) >= 3;
     }
 
+    /// <summary>
+    /// A T-spin is a mini unless both corners beside the pointing side are filled,
+    /// or the rotation needed the last kick offset.
+    /// </summary>
     private bool DetectTSpinMini()
     {
-        // Simplified mini detection: if last kick was not the "TST" kick (index 4 in SRS for some transitions)
-        // and front corners check differs. For bringup, treat non-5th-kick T-spins with 3 corners as potential mini;
-        // refine later. Guideline uses pointing-side cells; this is a conservative bringup approximation.
-        return LastKickIndex != 4 && ActivePiece != null;
+        if (LastKickIndex == 4) return false;
+        var center = Board.GetTCenter(ActivePiece);
+        int dx = 0, dy = 0;
+        switch (ActivePiece.Rotation)
+        {
+            case RotationState.North: dy = 1; break;
+            case RotationState.East: dx = 1; break;
+            case RotationState.South: dy = -1; break;
+            default: dx = -1; break;
+        }
+        // (dy, dx) is perpendicular to the pointing direction.
+        bool bothFront = Board.IsOccupied(center.X + dx + dy, center.Y + dy + dx)
+                         && Board.IsOccupied(center.X + dx - dy, center.Y + dy - dx);
+        return !bothFront;
     }
 
     private void ApplyScoring(int lines, bool tspin, bool mini)
@@ -250,14 +288,14 @@ public class TetrisGame
         Score += add;
         LinesClearedTotal += lines;
         BackToBackEligible = difficult;
-        Level = 1 + (LinesClearedTotal / 10);
+        Level = _startLevel + (LinesClearedTotal / 10);
     }
 
     public int GetFallIntervalMs()
     {
         // Approximate guideline/Worlds-like curve for bringup (ms per row)
         int lvl = Math.Min(Level, 15);
-        int[] ms = { 1000, 793, 618, 473, 355, 262, 190, 135, 94, 66, 45, 35, 28, 22, 17, 0 };
-        return ms[lvl];
+        int[] ms = { 1000, 793, 618, 473, 355, 262, 190, 135, 94, 66, 45, 35, 28, 22, 17 };
+        return ms[lvl - 1];
     }
 }

@@ -1,127 +1,145 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Unity integration layer for the Tetris bringup. Drives core game logic and exposes hooks
-/// for rendering/input systems. Attach to a GameObject in a Tetris scene.
+/// Unity integration layer for Tetris: reads keyboard and touch input, applies gravity,
+/// and keeps pause and best-score state. <see cref="TetrisView"/> draws the result.
 /// </summary>
+[RequireComponent(typeof(TetrisView))]
 public class TetrisGameController : MonoBehaviour
 {
+    public const string BestScoreKey = "Tetris.BestScore";
+    private const float SoftDropInterval = 0.05f;
+
     [Header("Config")]
     public int startLevel = 1;
     public int randomSeed = 0;
     public bool useRandomSeed = true;
 
-    [Header("Runtime (read-only)")]
-    [SerializeField] private int score;
-    [SerializeField] private int level;
-    [SerializeField] private int lines;
-    [SerializeField] private bool gameOver;
-
     public TetrisGame Game { get; private set; }
+    public bool IsPaused { get; private set; }
+    public int BestScore { get; private set; }
 
+    private readonly KeyRepeater _shift = new KeyRepeater(0.167f, 0.033f);
+    private TetrisView _view;
     private float _fallTimer;
-    private float _dasTimer;
-    private float _arrTimer;
-    private int _moveDir;
+    private float _softDropTimer;
 
     private void Awake()
     {
-        int? seed = useRandomSeed ? (int?)null : randomSeed;
-        Game = new TetrisGame(seed, startLevel);
-        SyncDebugState();
-        Debug.Log("Tetris bringup initialized (Guideline-aligned core: 10x20, 7-bag, SRS, hold, lock delay).");
+        Application.targetFrameRate = 60;
+        BestScore = PlayerPrefs.GetInt(BestScoreKey, 0);
+        _view = GetComponent<TetrisView>();
+        _view.Build(this);
+        Restart();
+    }
+
+    public void Restart()
+    {
+        Game = new TetrisGame(useRandomSeed ? (int?)null : randomSeed, startLevel);
+        IsPaused = false;
+        _fallTimer = 0f;
+        _softDropTimer = 0f;
+    }
+
+    private bool CanAct => Game != null && !IsPaused && !Game.IsGameOver;
+
+    public void MoveLeft() { if (CanAct) Game.Move(-1, 0); }
+    public void MoveRight() { if (CanAct) Game.Move(1, 0); }
+    public void RotateClockwise() { if (CanAct) Game.Rotate(true); }
+    public void RotateCounterClockwise() { if (CanAct) Game.Rotate(false); }
+    public void Hold() { if (CanAct) Game.Hold(); }
+
+    public void HardDrop()
+    {
+        if (!CanAct) return;
+        Game.HardDrop();
+        _fallTimer = 0f;
+    }
+
+    public void SetPaused(bool paused) => IsPaused = paused && !Game.IsGameOver;
+
+    public void QuitToMenu()
+    {
+        SaveBestScore();
+        SceneManager.LoadScene(SceneNames.Home);
     }
 
     private void Update()
     {
-        if (Game == null || Game.IsGameOver)
+        // Escape is the Android back button.
+        if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P))
         {
-            SyncDebugState();
-            return;
+            if (Game.IsGameOver) QuitToMenu();
+            else SetPaused(!IsPaused);
         }
 
-        HandleInput();
-        HandleGravity();
-        Game.Tick(Time.deltaTime);
-        SyncDebugState();
+        if (CanAct)
+        {
+            HandleInput(Time.deltaTime);
+            HandleGravity(Time.deltaTime);
+            Game.Tick(Time.deltaTime);
+        }
+
+        if (Game.Score > BestScore) BestScore = Game.Score;
+        if (Game.IsGameOver) SaveBestScore();
+        _view.Render();
     }
 
-    private void HandleInput()
+    private void HandleInput(float deltaSeconds)
     {
-        // Minimal legacy Input mapping; replace with Input System as project evolves.
-        if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A)) TryMove(-1);
-        if (Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D)) TryMove(1);
-        if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.X)) Game.Rotate(true);
-        if (Input.GetKeyDown(KeyCode.Z) || Input.GetKeyDown(KeyCode.LeftControl)) Game.Rotate(false);
-        if (Input.GetKeyDown(KeyCode.Space)) Game.HardDrop();
-        if (Input.GetKeyDown(KeyCode.C) || Input.GetKeyDown(KeyCode.LeftShift)) Game.Hold();
-        if (Input.GetKey(KeyCode.DownArrow)) Game.SoftDrop();
+        if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A)) MoveLeft();
+        if (Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D)) MoveRight();
+        if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.X)) RotateClockwise();
+        if (Input.GetKeyDown(KeyCode.Z) || Input.GetKeyDown(KeyCode.LeftControl)) RotateCounterClockwise();
+        if (Input.GetKeyDown(KeyCode.C) || Input.GetKeyDown(KeyCode.LeftShift)) Hold();
+        if (Input.GetKeyDown(KeyCode.Space)) HardDrop();
 
-        // Simple DAS/ARR for held movement
-        int dir = 0;
-        if (Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.A)) dir = -1;
-        else if (Input.GetKey(KeyCode.RightArrow) || Input.GetKey(KeyCode.D)) dir = 1;
+        int direction = 0;
+        if (Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.A) || _view.LeftButton.IsHeld) direction = -1;
+        else if (Input.GetKey(KeyCode.RightArrow) || Input.GetKey(KeyCode.D) || _view.RightButton.IsHeld) direction = 1;
+        for (int steps = _shift.Update(direction, deltaSeconds); steps > 0; steps--)
+            Game.Move(direction, 0);
 
-        if (dir != _moveDir)
+        if (Input.GetKey(KeyCode.DownArrow) || Input.GetKey(KeyCode.S) || _view.SoftDropButton.IsHeld)
         {
-            _moveDir = dir;
-            _dasTimer = 0f;
-            _arrTimer = 0f;
-        }
-        else if (dir != 0)
-        {
-            _dasTimer += Time.deltaTime;
-            const float das = 0.167f; // ~10 frames @60fps
-            const float arr = 0.033f; // ~2 frames @60fps
-            if (_dasTimer >= das)
+            _softDropTimer -= deltaSeconds;
+            if (_softDropTimer <= 0f)
             {
-                _arrTimer += Time.deltaTime;
-                while (_arrTimer >= arr)
-                {
-                    TryMove(dir);
-                    _arrTimer -= arr;
-                }
+                Game.SoftDrop();
+                _softDropTimer = SoftDropInterval;
             }
         }
+        else
+        {
+            _softDropTimer = 0f;
+        }
     }
 
-    private void TryMove(int dx)
+    private void HandleGravity(float deltaSeconds)
     {
-        Game.Move(dx, 0);
-    }
-
-    private void HandleGravity()
-    {
-        int intervalMs = Game.GetFallIntervalMs();
-        if (intervalMs <= 0) return; // 20G+ handled as instant in full impl; bringup uses tick/soft drop
-        _fallTimer += Time.deltaTime;
-        float interval = intervalMs / 1000f;
+        float interval = Game.GetFallIntervalMs() / 1000f;
+        _fallTimer += deltaSeconds;
         while (_fallTimer >= interval)
         {
+            _fallTimer -= interval;
             if (!Game.Move(0, -1))
             {
                 _fallTimer = 0f;
                 break;
             }
-            _fallTimer -= interval;
         }
     }
 
-    private void SyncDebugState()
+    private void SaveBestScore()
     {
-        if (Game == null) return;
-        score = Game.Score;
-        level = Game.Level;
-        lines = Game.LinesClearedTotal;
-        gameOver = Game.IsGameOver;
+        if (BestScore <= PlayerPrefs.GetInt(BestScoreKey, 0)) return;
+        PlayerPrefs.SetInt(BestScoreKey, BestScore);
+        PlayerPrefs.Save();
     }
 
-    /// <summary>
-    /// Hook for UI/menu systems to start or restart a game.
-    /// </summary>
-    public void Restart()
+    private void OnApplicationPause(bool pauseStatus)
     {
-        Awake();
-        _fallTimer = 0f;
+        if (pauseStatus && Game != null) SetPaused(true);
     }
 }

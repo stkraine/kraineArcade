@@ -4,5 +4,11 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/UI/HomeScreen.unity
+    guid: 60cbaee0252945625813361dc0420075
+  - enabled: 1
+    path: Assets/Games/Tetris/Tetris.unity
+    guid: ffb1aa57ee6270e409a169758f92983c
   m_configObjects: {}
