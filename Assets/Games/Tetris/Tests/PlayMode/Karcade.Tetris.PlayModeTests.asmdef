@@ -1,0 +1,8 @@
+{
+    "name": "Karcade.Tetris.PlayModeTests",
+    "references": ["KraineArcade", "Karcade.Tetris", "UnityEngine.TestRunner", "UnityEngine.UI"],
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS", "KARCADE_TETRIS"]
+}

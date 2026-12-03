@@ -1,5 +1,9 @@
 # Tetris (Bringup) — kraineArcade
 
+> **Not shipped.** "Tetris" is a trademark and its look is legally protected, so this practice game
+> is excluded from builds. To run it locally, add `KARCADE_TETRIS` to **Project Settings → Player →
+> Scripting Define Symbols** and add `Tetris.unity` to the build scene list. Do not commit either change.
+
 Initial Tetris bringup for [issue #4](https://github.com/stkraine/kraineArcade/issues/4), aligned with the [Tetris Guideline](https://tetris.wiki/Tetris_Guideline) where practical.
 
 ## Implemented (core)
@@ -40,4 +44,4 @@ The pause screen has two settings: **SYMBOLS** (a letter on every block) and **C
 - Testing on physical Android/iOS devices
 
 ## Tests
-`Assets/Tests/EditMode/` covers the core rules (shapes, spawn, rotation, scoring, lock delay); `Assets/Tests/PlayMode/` drives the home screen to game over and back.
+`Tests/EditMode/` (in this folder) covers the core rules (shapes, spawn, rotation, scoring, lock delay); `Tests/PlayMode/` drives the home screen to game over and back.

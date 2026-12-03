@@ -23,6 +23,8 @@ public static class UiSprites
     public static Sprite RotateClockwise() => Icon("cw", p => CurvedArrow(p));
     public static Sprite RotateCounterClockwise() => Icon("ccw", p => CurvedArrow(new Vector2(-p.x, p.y)));
 
+    public static Sprite ArrowUp() => Icon("up", p => Chevron(new Vector2(p.y, p.x)));
+
     private static Sprite Corner(string key, float ring)
     {
         if (Cache.TryGetValue(key, out var cached) && cached != null) return cached;

@@ -1,19 +1,13 @@
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
 /// The arcade's main menu: a scrolling list with one card per game.
-/// Add new games to <see cref="Games"/>.
+/// Games come from <see cref="GameCatalog"/>.
 /// </summary>
 public class HomeScreenController : MonoBehaviour
 {
-    private static readonly List<GameInfo> Games = new List<GameInfo>
-    {
-        new GameInfo { Id = "Tetris", Title = "Tetris", Scene = SceneNames.Tetris, DrawArt = TetrisArt.Draw },
-    };
-
     private void Start()
     {
         Application.targetFrameRate = 60;
@@ -30,6 +24,7 @@ public class HomeScreenController : MonoBehaviour
 
     private static void BuildList(RectTransform root)
     {
+        var games = GameCatalog.All;
         var viewport = UiFactory.CreateImage(root, "GameList", ArcadeTheme.Transparent, 0f);
         viewport.raycastTarget = true;
         UiFactory.Stretch(viewport.rectTransform);
@@ -37,13 +32,13 @@ public class HomeScreenController : MonoBehaviour
         viewport.gameObject.AddComponent<RectMask2D>();
 
         var content = UiFactory.CreateRect(viewport.transform, "Content");
-        float height = Games.Count * (GameCard.Height + 40) + 140;
+        float height = games.Count * (GameCard.Height + 40) + 140;
         UiFactory.Place(content, 0, 0, UiFactory.Width, height);
 
         float x = (UiFactory.Width - GameCard.Width) / 2f;
-        for (int i = 0; i < Games.Count; i++)
+        for (int i = 0; i < games.Count; i++)
         {
-            var game = Games[i];
+            var game = games[i];
             var card = GameCard.Create(content, game, x, 20 + i * (GameCard.Height + 40));
             card.onClick.AddListener(() => SceneManager.LoadScene(game.Scene));
         }
