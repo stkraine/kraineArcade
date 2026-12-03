@@ -20,6 +20,11 @@ When adding a new game, prefer creating a dedicated folder under `Assets/Games/<
 - **Keep changes focused.** Address the issue or task at hand; avoid unrelated refactors or formatting-only churn.
 - **Preserve user/agent work.** Treat unfamiliar files or changes carefully—investigate before deleting or overwriting.
 - **No secrets.** Do not commit credentials, tokens, private keys, or environment-specific secrets. Use environment variables or secure local configuration as appropriate.
+- **Visual style:** soft pastels on a cream background with rounded corners, for a light and airy feel.
+  - Shared colors, radii and type sizes live in `Assets/SharedLibrary/ArcadeTheme.cs`; a game's own colors go in its palette class (see `TetrisPalette`). Use dark text on light surfaces.
+  - Build screens from the shared pieces: `UiFactory` (screens, buttons, cards, stat tiles), `ArcadeModal` (pause and results) and `GameShell` (pause, back button, best score).
+  - Respect `ArcadeFeedback.ReduceMotion` for movement effects.
+  - To add a game to the home screen, add a `GameInfo` entry in `HomeScreenController`.
 - **Unity/C# practices:**
   - Write clear, maintainable C# code compatible with the project’s Unity/editor setup.
   - Prefer small, testable core logic classes (plain C# where possible) alongside Unity `MonoBehaviour` integration code.

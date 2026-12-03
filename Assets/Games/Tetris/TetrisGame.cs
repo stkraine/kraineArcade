@@ -27,6 +27,9 @@ public class TetrisGame
 
     public const int PreviewCount = 6;
 
+    /// <summary>Raised after a piece locks and scoring is applied.</summary>
+    public event Action<PieceLock> PieceLocked;
+
     private readonly int _startLevel;
     private bool _lockDelayStarted;
     private int _lowestRow;
@@ -211,6 +214,8 @@ public class TetrisGame
         if (IsGameOver || ActivePiece == null) return;
         bool tspin = DetectTSpin();
         bool mini = tspin && DetectTSpinMini();
+        var info = new PieceLock { Cells = ActivePiece.GetCells(), Rows = Board.RowsCompletedBy(ActivePiece) };
+        int scoreBefore = Score, levelBefore = Level;
         var result = Board.LockPiece(ActivePiece);
         if (result.LockedCompletelyAboveVisible || result.OverlapDetected)
         {
@@ -219,6 +224,9 @@ public class TetrisGame
             return;
         }
         ApplyScoring(result.LinesCleared, tspin, mini);
+        info.Points = Score - scoreBefore;
+        info.LeveledUp = Level > levelBefore;
+        PieceLocked?.Invoke(info);
         SpawnNext();
     }
 
@@ -298,4 +306,14 @@ public class TetrisGame
         int[] ms = { 1000, 793, 618, 473, 355, 262, 190, 135, 94, 66, 45, 35, 28, 22, 17 };
         return ms[lvl - 1];
     }
+}
+
+/// <summary>What happened when a piece locked; used for visual and audio feedback.</summary>
+public class PieceLock
+{
+    public GridPosition[] Cells;
+    /// <summary>Cleared row indices, bottom first, as they were before the stack collapsed.</summary>
+    public List<int> Rows;
+    public int Points;
+    public bool LeveledUp;
 }

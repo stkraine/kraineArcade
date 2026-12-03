@@ -96,6 +96,24 @@ public class TetrisBoard
         };
     }
 
+    /// <summary>Rows that would be full once this piece locks, bottom first.</summary>
+    public List<int> RowsCompletedBy(Tetromino piece)
+    {
+        var cells = piece.GetCells();
+        var rows = new List<int>();
+        for (int y = 0; y < TotalHeight; y++)
+        {
+            int added = 0, filled = 0;
+            foreach (var c in cells)
+                if (c.Y == y) added++;
+            if (added == 0) continue;
+            for (int x = 0; x < Width; x++)
+                if (_cells[x, y].HasValue) filled++;
+            if (filled + added == Width) rows.Add(y);
+        }
+        return rows;
+    }
+
     public int ClearLines()
     {
         int cleared = 0;

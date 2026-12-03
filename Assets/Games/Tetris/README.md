@@ -23,15 +23,17 @@ Initial Tetris bringup for [issue #4](https://github.com/stkraine/kraineArcade/i
 ## Controls
 | Action | Keyboard | Touch |
 |---|---|---|
-| Move | Left/Right or A/D | arrows (hold to repeat) |
+| Move | Left/Right or A/D | arrows (hold to repeat, or slide between them) |
 | Soft drop | Down or S | down arrow |
 | Hard drop | Space | DROP |
-| Rotate clockwise / counter | Up or X / Z or Left Ctrl | ROTATE R / ROTATE L |
+| Rotate clockwise / counter | Up or X / Z or Left Ctrl | curved arrows |
 | Hold | C or Left Shift | HOLD |
 | Pause / back | P or Escape | PAUSE |
 
+The pause screen has two settings: **SYMBOLS** (a letter on every block) and **CALM** (reduced motion).
+
 ## Not yet implemented / follow-ups
-- Audio, animations and line-clear effects
+- Audio and haptics (hook into `ArcadeFeedback.Cue`)
 - IRS/IHS, configurable DAS/ARR/ARE, multiple lock-down modes
 - Marathon/40 Lines/Ultra modes, level speed tables matching a specific guideline version exactly
 - Multiplayer/garbage, swipe gestures, accessibility
