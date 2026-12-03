@@ -2,5 +2,5 @@
 public static class SceneNames
 {
     public const string Home = "HomeScreen";
-    public const string Tetris = "Tetris";
+    public const string Snake = "Snake";
 }

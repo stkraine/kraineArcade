@@ -6,7 +6,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 
-public class GameFlowTests
+public class TetrisFlowTests
 {
     [UnityTest]
     public IEnumerator HomeToTetris_PlayPauseGameOverRestartAndQuit()
@@ -18,7 +18,7 @@ public class GameFlowTests
         Click("PlayTetrisButton");
         yield return null;
         yield return null;
-        Assert.AreEqual(SceneNames.Tetris, SceneManager.GetActiveScene().name);
+        Assert.AreEqual(TetrisCatalogEntry.SceneName, SceneManager.GetActiveScene().name);
         var controller = Object.FindAnyObjectByType<TetrisGameController>();
 
         var view = controller.GetComponent<TetrisView>();

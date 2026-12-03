@@ -21,7 +21,12 @@ public static class GameCard
         game.DrawArt(art);
 
         var title = UiFactory.CreateText(card, game.Title, ArcadeTheme.HeadingSize, ArcadeTheme.Text);
-        UiFactory.Place(title.rectTransform, 460, 40, 460, 110);
+        UiFactory.Place(title.rectTransform, 470, 40, 450, 110);
+        // Long names shrink to stay inside the card.
+        title.horizontalOverflow = HorizontalWrapMode.Wrap;
+        title.verticalOverflow = VerticalWrapMode.Truncate;
+        title.resizeTextForBestFit = true;
+        title.resizeTextMaxSize = ArcadeTheme.HeadingSize;
         var best = UiFactory.CreateText(card, "Best  " + BestScores.Get(game.Id), ArcadeTheme.BodySize,
             ArcadeTheme.TextMuted, false);
         UiFactory.Place(best.rectTransform, 460, 150, 460, 60);
