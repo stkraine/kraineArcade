@@ -7,7 +7,7 @@ Thanks for contributing to **kraineArcade**, a Unity-based Android/iOS minigames
 - **`Assets/SharedLibrary/`** — shared code/assets that can be reused across games.
 - **`Assets/Games/<GameName>/`** — game-specific code and assets (for example, `Assets/Games/Tetris/`). Keep game logic isolated where practical and depend on shared code intentionally.
 - **`Assets/UI/`** — shared UI assets.
-- **`Tests/`** — NUnit-style tests for core logic (see existing tests such as `Tests/TetrisCoreTests.cs`).
+- **`Assets/Tests/EditMode/`** — NUnit-style tests for core logic (see existing tests such as `Assets/Tests/EditMode/TetrisCoreTests.cs`).
 - **`docs/`** — project documentation (for example, [running a desktop simulation on Ubuntu 22.04](docs/RUNNING_ON_UBUNTU.md)).
 - **`automation/`** — repo automation scripts (issue polling/agent workflow). Changes here can affect issue/project automation; keep them minimal and well-tested.
 
@@ -36,7 +36,7 @@ When adding a new game, prefer creating a dedicated folder under `Assets/Games/<
 
 Run the most relevant checks for your change before opening a PR.
 
-- **Unit/core logic tests:** Add or update NUnit tests in `Tests/` when changing testable logic. Existing tests use `[TestFixture]`/`[Test]` patterns; follow the same style.
+- **Unit/core logic tests:** Add or update NUnit tests in `Assets/Tests/EditMode/` when changing testable logic. Existing tests use `[TestFixture]`/`[Test]` patterns; follow the same style.
 - **Unity validation:** For Unity-scene, prefab, asset, or runtime integration changes, validate in the **Unity Editor** (Play Mode) and, when UI/layout is affected, use the **Device Simulator** as described in [docs/RUNNING_ON_UBUNTU.md](docs/RUNNING_ON_UBUNTU.md).
 - **Automation changes:** If you modify `automation/`, sanity-check script behavior locally when feasible (for example, `python3 -m py_compile automation/poll_issues.py`) and describe what was verified.
 - **CI:** This repository may not have automated CI configured for every change type. Do not claim checks passed unless you actually ran them; include exact commands/results in the PR description.

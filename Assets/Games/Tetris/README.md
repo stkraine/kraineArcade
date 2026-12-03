@@ -26,4 +26,4 @@ Initial Tetris bringup for [issue #4](https://github.com/stkraine/kraineArcade/i
 - Multiplayer/garbage, polished mobile controls, accessibility, and full test coverage in Unity Test Runner
 
 ## Tests
-See `Tests/TetrisCoreTests.cs` for NUnit tests covering bag behavior, board basics, spawn, hold, and core game operations.
+See `Assets/Tests/EditMode/TetrisCoreTests.cs` for NUnit tests covering bag behavior, board basics, spawn, hold, and core game operations.

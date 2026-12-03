@@ -45,7 +45,7 @@ sudo apt install -y libgtk-3-0 libnss3 libasound2 libxcb-xinerama0 libxss1 libxt
 
 ## 4. Open the Project
 
-This repository currently includes Unity content under `Assets/` and `Tests/` (for example, `Assets/Games/Tetris/`, `Assets/SharedLibrary/`, `Assets/UI/`), but it may **not** include full Unity project metadata such as `ProjectSettings/` and `Packages/manifest.json`.
+This repository currently includes Unity content under `Assets/` (for example, `Assets/Games/Tetris/`, `Assets/SharedLibrary/`, `Assets/UI/`, `Assets/Tests/`), but it may **not** include full Unity project metadata such as `ProjectSettings/` and `Packages/manifest.json`.
 
 ### If the repo contains a complete Unity project
 If you see `ProjectSettings/ProjectVersion.txt` and `Packages/manifest.json` in the checkout:
@@ -59,7 +59,7 @@ If Hub reports that the folder is not a valid Unity project:
 
 1. In Unity Hub, create a **new Unity project** (a 2D/mobile-oriented template is a reasonable starting point) using your installed LTS Editor. Choose a location *outside* the repo or a temporary location.
 2. Close Unity.
-3. Copy or merge this repository's `Assets/` and `Tests/` folders into the new project's root (preserving folder structure). If the new project already has an `Assets/` folder, merge carefully and avoid overwriting template files you still need.
+3. Copy or merge this repository's `Assets/` folders into the new project's root (preserving folder structure). If the new project already has an `Assets/` folder, merge carefully and avoid overwriting template files you still need.
 4. Reopen the new project in Unity and let it import assets/compile scripts.
 5. Create or open a scene that wires up the gameplay/UI you want to test (scene setup may be required depending on what is currently committed).
 
