@@ -47,6 +47,7 @@ Run the most relevant checks for your change before opening a PR.
 - **Unity validation:** For Unity-scene, prefab, asset, or runtime integration changes, validate in the **Unity Editor** (Play Mode) and, when UI/layout is affected, use the **Device Simulator** as described in [docs/RUNNING_ON_UBUNTU.md](docs/RUNNING_ON_UBUNTU.md).
 - **Automation changes:** If you modify `automation/`, sanity-check script behavior locally when feasible (for example, `python3 -m py_compile automation/poll_issues.py`) and describe what was verified.
 - **CI:** `.github/workflows/test.yml` runs the EditMode and PlayMode tests on every PR and on `main`. It needs the repository secrets `UNITY_LICENSE` (contents of your `Unity_lic.ulf`), `UNITY_EMAIL` and `UNITY_PASSWORD` ([GameCI activation guide](https://game.ci/docs/github/activation)). PRs from forks are skipped because they cannot use secrets; a maintainer must test those. CI does not cover devices or visuals, so include exact commands/results for manual checks in the PR description.
+- **Releases:** see [docs/RELEASING_ANDROID.md](docs/RELEASING_ANDROID.md).
 
 ## Branching and commits
 
