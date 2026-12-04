@@ -15,6 +15,8 @@ public abstract class GameShell : MonoBehaviour
     public abstract string GameId { get; }
     public abstract int CurrentScore { get; }
     public abstract bool IsOver { get; }
+    /// <summary>When true, only the score of a finished run counts.</summary>
+    public virtual bool LowerScoreIsBetter => false;
 
     private int _bestAtStart;
 
@@ -30,7 +32,7 @@ public abstract class GameShell : MonoBehaviour
 
     public void QuitToMenu()
     {
-        BestScores.Submit(GameId, BestScore);
+        SaveBest();
         SceneManager.LoadScene(SceneNames.Home);
     }
 
@@ -47,15 +49,19 @@ public abstract class GameShell : MonoBehaviour
 
     protected void TrackScore()
     {
-        if (CurrentScore > BestScore) BestScore = CurrentScore;
-        IsNewBest = CurrentScore > _bestAtStart;
-        if (IsOver) BestScores.Submit(GameId, BestScore);
+        // An unfinished run has no meaningful score when lower is better.
+        bool counts = IsOver || !LowerScoreIsBetter;
+        if (counts && BestScores.Beats(CurrentScore, BestScore, LowerScoreIsBetter)) BestScore = CurrentScore;
+        IsNewBest = counts && BestScores.Beats(CurrentScore, _bestAtStart, LowerScoreIsBetter);
+        if (IsOver) SaveBest();
     }
+
+    private void SaveBest() => BestScores.Submit(GameId, BestScore, LowerScoreIsBetter);
 
     private void OnApplicationPause(bool pauseStatus)
     {
         if (!pauseStatus) return;
         SetPaused(true);
-        BestScores.Submit(GameId, BestScore);
+        SaveBest();
     }
 }
