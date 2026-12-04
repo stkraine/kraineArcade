@@ -1,0 +1,5 @@
+{
+    "name": "Karcade.Slide",
+    "references": ["Karcade.Core", "UnityEngine.UI"],
+    "autoReferenced": false
+}
