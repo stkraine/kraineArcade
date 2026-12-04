@@ -1,0 +1,8 @@
+{
+    "name": "Karcade.Snake.PlayModeTests",
+    "references": ["Karcade.Core", "Karcade.Snake", "UnityEngine.TestRunner", "UnityEngine.UI"],
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

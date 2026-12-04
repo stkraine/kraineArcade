@@ -1,0 +1,6 @@
+{
+    "name": "Karcade.Tetris",
+    "references": ["Karcade.Core", "UnityEngine.UI"],
+    "defineConstraints": ["KARCADE_TETRIS"],
+    "autoReferenced": false
+}

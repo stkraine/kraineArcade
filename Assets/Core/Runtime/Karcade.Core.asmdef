@@ -1,0 +1,5 @@
+{
+    "name": "Karcade.Core",
+    "references": ["UnityEngine.UI"],
+    "autoReferenced": false
+}

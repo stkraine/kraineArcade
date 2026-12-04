@@ -46,12 +46,12 @@ sudo apt install -y libgtk-3-0 libnss3 libasound2 libxcb-xinerama0 libxss1 libxt
 1. In Unity Hub, click **Open** → **Add project from disk**.
 2. Select the repository root (`kraineArcade`).
 3. Open it with the matching Editor version.
-4. Open `Assets/UI/HomeScreen.unity` and press **Play**.
+4. Open `Assets/Core/Scenes/HomeScreen.unity` and press **Play**.
 
 ## 5. Run the App in Desktop "Simulation"
 
 ### A. Play Mode (functional testing)
-1. Open `Assets/UI/HomeScreen.unity` in the Project window.
+1. Open `Assets/Core/Scenes/HomeScreen.unity` in the Project window.
 2. Press **Play** in the Unity Editor toolbar.
 3. Use the **Game** view to interact with the app. Check the **Console** window for errors/warnings.
 
