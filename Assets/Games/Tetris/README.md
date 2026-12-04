@@ -2,7 +2,7 @@
 
 > **Not shipped.** "Tetris" is a trademark and its look is legally protected, so this practice game
 > is excluded from builds. To run it locally, add `KARCADE_TETRIS` to **Project Settings → Player →
-> Scripting Define Symbols** and add `Tetris.unity` to the build scene list. Do not commit either change.
+> Scripting Define Symbols**. Do not commit that change.
 
 Initial Tetris bringup for [issue #4](https://github.com/stkraine/kraineArcade/issues/4), aligned with the [Tetris Guideline](https://tetris.wiki/Tetris_Guideline) where practical.
 
@@ -20,7 +20,7 @@ Initial Tetris bringup for [issue #4](https://github.com/stkraine/kraineArcade/i
 - **Scoring**: basic guideline-style scoring (singles–tetris, soft/hard drop, combos, back-to-back, level from lines)
 - **T-spin detection**: 3-corner rule (bringup); T-spin mini is a simplified approximation to refine
 - **Game over**: spawn overlap / lock completely above visible playfield
-- **Playable scene**: `Tetris.unity`, drawn at runtime by `TetrisView`, opened from the home screen
+- **Playable**: runs in the shared Game scene, drawn at runtime by `TetrisView`, opened from the home screen
 - **Screens**: pause, game over / play again, saved best score
 - **Touch controls**: move, soft drop, hard drop, rotate both ways, hold
 

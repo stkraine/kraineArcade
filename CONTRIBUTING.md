@@ -4,14 +4,22 @@ Thanks for contributing to **kraineArcade**, a Unity-based Android/iOS minigames
 
 ## Repository layout
 
-- **`Assets/SharedLibrary/`** — shared code/assets that can be reused across games.
-- **`Assets/Games/<GameName>/`** — game-specific code and assets (for example, `Assets/Games/Tetris/`). Keep game logic isolated where practical and depend on shared code intentionally.
-- **`Assets/UI/`** — shared UI assets.
-- **`Assets/Tests/EditMode/`** — NUnit-style tests for core logic (see existing tests such as `Assets/Tests/EditMode/TetrisCoreTests.cs`).
+- **`Assets/Core/`** — everything games share: the shell, UI, scores, catalog, home screen, the two scenes and fonts.
+- **`Assets/Games/<GameName>/`** — one self-contained game: `Runtime/`, `Tests/`, optional `Resources/` and a `README.md`.
 - **`docs/`** — project documentation (for example, [running a desktop simulation on Ubuntu 22.04](docs/RUNNING_ON_UBUNTU.md)).
 - **`automation/`** — repo automation scripts (issue polling/agent workflow). Changes here can affect issue/project automation; keep them minimal and well-tested.
 
-When adding a new game, prefer creating a dedicated folder under `Assets/Games/<GameName>/` and include a short `README.md` describing scope, implemented behavior, and follow-ups (see `Assets/Games/Tetris/README.md`).
+## Adding a game
+
+A new game is one new folder; it needs no change to `Core`, no scene and no build setting.
+
+1. `Runtime/Karcade.<Name>.asmdef`, referencing only `Karcade.Core` (and Unity assemblies), with `"autoReferenced": false`.
+2. A controller deriving from `GameShell`, which provides pause, the back button and best scores.
+3. An entry class that calls `GameCatalog.Register` from a `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]` method (see `Assets/Games/Snake/Runtime/SnakeEntry.cs`). The `Id` is permanent: saved scores are keyed by it.
+4. `Tests/EditMode/` and, for screen flows, `Tests/PlayMode/`, each with its own asmdef (copy Snake's).
+5. A `README.md` describing scope, behavior and follow-ups.
+
+Prefix `PlayerPrefs` keys with the game's `Id`. Put art under the game's own `Resources/<Name>/` folder, because `Resources` paths are shared across the whole app. Games must not depend on each other. Tests check the folder layout and references, and open every registered game from its home-screen card.
 
 ## Development guidelines
 
@@ -21,7 +29,7 @@ When adding a new game, prefer creating a dedicated folder under `Assets/Games/<
 - **Preserve user/agent work.** Treat unfamiliar files or changes carefully—investigate before deleting or overwriting.
 - **No secrets.** Do not commit credentials, tokens, private keys, or environment-specific secrets. Use environment variables or secure local configuration as appropriate.
 - **Visual style:** soft pastels on a cream background with rounded corners, for a light and airy feel.
-  - Shared colors, radii and type sizes live in `Assets/SharedLibrary/ArcadeTheme.cs`; a game's own colors go in its palette class (see `TetrisPalette`). Use dark text on light surfaces.
+  - Shared colors, radii and type sizes live in `Assets/Core/Runtime/ArcadeTheme.cs`; a game's own colors go in its palette class (see `TetrisPalette`). Use dark text on light surfaces.
   - Build screens from the shared pieces: `UiFactory` (screens, buttons, cards, stat tiles), `ArcadeModal` (pause and results) and `GameShell` (pause, back button, best score).
   - Respect `ArcadeFeedback.ReduceMotion` for movement effects.
   - To add a game to the home screen, add a `GameInfo` entry in `GameCatalog`.
@@ -43,7 +51,7 @@ When adding a new game, prefer creating a dedicated folder under `Assets/Games/<
 
 Run the most relevant checks for your change before opening a PR.
 
-- **Unit/core logic tests:** Add or update NUnit tests in `Assets/Tests/EditMode/` when changing testable logic. Existing tests use `[TestFixture]`/`[Test]` patterns; follow the same style.
+- **Unit/core logic tests:** Add or update NUnit tests in the game's (or Core's) `Tests/EditMode/` when changing testable logic. Existing tests use `[TestFixture]`/`[Test]` patterns; follow the same style.
 - **Unity validation:** For Unity-scene, prefab, asset, or runtime integration changes, validate in the **Unity Editor** (Play Mode) and, when UI/layout is affected, use the **Device Simulator** as described in [docs/RUNNING_ON_UBUNTU.md](docs/RUNNING_ON_UBUNTU.md).
 - **Automation changes:** If you modify `automation/`, sanity-check script behavior locally when feasible (for example, `python3 -m py_compile automation/poll_issues.py`) and describe what was verified.
 - **CI:** `.github/workflows/test.yml` runs the EditMode and PlayMode tests on every PR and on `main`. It needs the repository secrets `UNITY_LICENSE` (contents of your `Unity_lic.ulf`), `UNITY_EMAIL` and `UNITY_PASSWORD` ([GameCI activation guide](https://game.ci/docs/github/activation)). PRs from forks are skipped because they cannot use secrets; a maintainer must test those. CI does not cover devices or visuals, so include exact commands/results for manual checks in the PR description.

@@ -6,9 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/UI/HomeScreen.unity
+    path: Assets/Core/Scenes/HomeScreen.unity
     guid: 60cbaee0252945625813361dc0420075
   - enabled: 1
-    path: Assets/Games/Snake/Snake.unity
+    path: Assets/Core/Scenes/Game.unity
     guid: 9f59a8cb98ffbd17ba4fd2db4deac688
   m_configObjects: {}

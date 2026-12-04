@@ -18,7 +18,7 @@ public class TetrisFlowTests
         Click("PlayTetrisButton");
         yield return null;
         yield return null;
-        Assert.AreEqual(TetrisCatalogEntry.SceneName, SceneManager.GetActiveScene().name);
+        Assert.AreEqual(SceneNames.Game, SceneManager.GetActiveScene().name);
         var controller = Object.FindAnyObjectByType<TetrisGameController>();
 
         var view = controller.GetComponent<TetrisView>();

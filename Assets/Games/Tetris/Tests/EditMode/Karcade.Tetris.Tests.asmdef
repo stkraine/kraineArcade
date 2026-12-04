@@ -1,6 +1,6 @@
 {
     "name": "Karcade.Tetris.Tests",
-    "references": ["KraineArcade", "Karcade.Tetris", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "references": ["Karcade.Core", "Karcade.Tetris", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
     "includePlatforms": ["Editor"],
     "overrideReferences": true,
     "precompiledReferences": ["nunit.framework.dll"],
