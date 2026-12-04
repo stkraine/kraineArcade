@@ -27,7 +27,8 @@ public static class GameCard
         title.verticalOverflow = VerticalWrapMode.Truncate;
         title.resizeTextForBestFit = true;
         title.resizeTextMaxSize = ArcadeTheme.HeadingSize;
-        var best = UiFactory.CreateText(card, "Best  " + BestScores.Get(game.Id), ArcadeTheme.BodySize,
+        int score = BestScores.Get(game.Id);
+        var best = UiFactory.CreateText(card, game.BestLabel?.Invoke(score) ?? "Best  " + score, ArcadeTheme.BodySize,
             ArcadeTheme.TextMuted, false);
         UiFactory.Place(best.rectTransform, 460, 150, 460, 60);
 

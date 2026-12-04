@@ -19,7 +19,7 @@ A new game is one new folder; it needs no change to `Core`, no scene and no buil
 4. `Tests/EditMode/` and, for screen flows, `Tests/PlayMode/`, each with its own asmdef (copy Snake's).
 5. A `README.md` describing scope, behavior and follow-ups.
 
-Prefix `PlayerPrefs` keys with the game's `Id`. Put art under the game's own `Resources/<Name>/` folder, because `Resources` paths are shared across the whole app. Games must not depend on each other. Tests check the folder layout and references, and open every registered game from its home-screen card.
+If a smaller score is better, set `LowerScoreIsBetter` on both the `GameInfo` and the controller. Prefix `PlayerPrefs` keys with the game's `Id`. Put art under the game's own `Resources/<Name>/` folder, because `Resources` paths are shared across the whole app. Games must not depend on each other. Tests check the folder layout and references, and open every registered game from its home-screen card.
 
 ## Development guidelines
 

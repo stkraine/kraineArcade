@@ -71,19 +71,22 @@ public class ArcadeModal : MonoBehaviour
         return label;
     }
 
-    /// <summary>Adds up to two on/off settings along the bottom of the card.</summary>
-    public void AddToggle(string label, Func<bool> get, Action<bool> set)
+    /// <summary>Adds an on/off setting. A card holds up to two settings along its bottom.</summary>
+    public void AddToggle(string label, Func<bool> get, Action<bool> set) =>
+        AddChoice(label, () => label + (get() ? ": ON" : ": OFF"), () => set(!get()));
+
+    /// <summary>Adds a setting whose button shows <paramref name="text"/> and calls next when tapped.</summary>
+    public void AddChoice(string name, Func<string> text, Action next)
     {
         int index = _toggles.transform.childCount;
-        var button = UiFactory.CreateButton(_toggles.transform, label, " ", ButtonRole.Control, 36);
+        var button = UiFactory.CreateButton(_toggles.transform, name, " ", ButtonRole.Control, 36);
         UiFactory.Place((RectTransform)button.transform, 40 + index * 350, 0, 330, 130);
-        var text = button.GetComponentInChildren<Text>();
-        Action refresh = () => text.text = label + (get() ? ": ON" : ": OFF");
-        refresh();
+        var label = button.GetComponentInChildren<Text>();
+        label.text = text();
         button.onClick.AddListener(() =>
         {
-            set(!get());
-            refresh();
+            next();
+            label.text = text();
         });
     }
 
