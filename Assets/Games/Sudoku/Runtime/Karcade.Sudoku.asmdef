@@ -1,0 +1,5 @@
+{
+    "name": "Karcade.Sudoku",
+    "references": ["Karcade.Core", "UnityEngine.UI"],
+    "autoReferenced": false
+}

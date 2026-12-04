@@ -1,0 +1,8 @@
+{
+    "name": "Karcade.Sudoku.PlayModeTests",
+    "references": ["Karcade.Core", "Karcade.Sudoku", "UnityEngine.TestRunner", "UnityEngine.UI"],
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}
