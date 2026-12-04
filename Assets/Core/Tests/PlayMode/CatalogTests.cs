@@ -17,6 +17,26 @@ public class CatalogTests
     }
 
     [UnityTest]
+    public IEnumerator CardsStayOnScreenWithoutOverlapping()
+    {
+        SceneManager.LoadScene(SceneNames.Home);
+        yield return null;
+        yield return null;
+        var cards = GameCatalog.All.Select(g => (RectTransform)Object.FindObjectsByType<Button>()
+            .First(b => b.name == "Play" + g.Id + "Button").transform).ToArray();
+        // Cards are placed by their top-left corner; y grows downwards from the top of the list.
+        var areas = cards.Select(c => new Rect(c.anchoredPosition.x, -c.anchoredPosition.y,
+            c.sizeDelta.x, c.sizeDelta.y)).ToArray();
+        for (int i = 0; i < areas.Length; i++)
+        {
+            Assert.GreaterOrEqual(areas[i].xMin, 0f, cards[i].name);
+            Assert.LessOrEqual(areas[i].xMax, UiFactory.Width, cards[i].name);
+            for (int j = i + 1; j < areas.Length; j++)
+                Assert.IsFalse(areas[i].Overlaps(areas[j]), cards[i].name + " and " + cards[j].name);
+        }
+    }
+
+    [UnityTest]
     public IEnumerator EveryGameOpensFromItsCard()
     {
         foreach (var game in GameCatalog.All.ToArray())
