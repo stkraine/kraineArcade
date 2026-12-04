@@ -51,6 +51,19 @@ git tag v1.0.0 && git push origin v1.0.0
 The tag sets the version name; the workflow run number sets the version code. If this workflow is
 renamed or recreated the run number restarts, and Play will reject the lower version code.
 
+## Nightly releases
+
+`.github/workflows/nightly-release.yml` runs every night (07:23 UTC). If `Assets`, `Packages` or
+`ProjectSettings` on `main` changed since the last successful Play upload and the tests passed, it
+tags the next patch version and starts the release. So merging is enough to ship.
+
+- **Pause:** Actions → Nightly release → ⋯ → Disable workflow.
+- **Check what it would do:** run it manually with `dry_run` ticked.
+- **New minor or major version:** push that tag yourself (such as `v1.1.0`); later nights continue from it.
+- A failed release is retried the next night.
+- GitHub turns off scheduled workflows in public repositories after 60 days without activity, and
+  may start them late.
+
 ## Before production
 
 - Complete the store listing, privacy policy, data safety, content rating and target audience forms.

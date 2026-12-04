@@ -1,0 +1,38 @@
+name: Nightly release
+
+# Releases the day's changes on main to Play internal testing. See docs/RELEASING_ANDROID.md.
+on:
+  schedule:
+    # 07:23 UTC: 2:23am US Eastern in winter, 3:23am in summer.
+    - cron: '23 7 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only report what would be released
+        type: boolean
+        default: true
+
+permissions:
+  contents: write # create the tag
+  actions: write # start the release workflow
+  checks: read
+
+concurrency:
+  group: nightly-release
+
+jobs:
+  release:
+    name: Tag and release if changed
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - run: .github/scripts/nightly-release.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRY_RUN: ${{ inputs.dry_run || false }}
