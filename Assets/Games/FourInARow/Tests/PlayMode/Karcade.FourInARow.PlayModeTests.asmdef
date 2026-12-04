@@ -1,0 +1,8 @@
+{
+    "name": "Karcade.FourInARow.PlayModeTests",
+    "references": ["Karcade.Core", "Karcade.FourInARow", "UnityEngine.TestRunner", "UnityEngine.UI"],
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}
