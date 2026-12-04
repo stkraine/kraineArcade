@@ -2,11 +2,13 @@ using System;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>A tappable home-screen entry: art on the left, title and best score on the right.</summary>
+/// <summary>A tappable home-screen tile: art on top, then the title and best score.</summary>
 public static class GameCard
 {
-    public const float Width = 960f;
+    public const float Width = 320f;
     public const float Height = 360f;
+
+    private const float ArtScale = 0.7f; // games draw into 400x280
 
     public static Button Create(Transform parent, GameInfo game, float x, float y)
     {
@@ -17,24 +19,25 @@ public static class GameCard
 
         var card = UiFactory.CreateCard(button.transform, "Card", 0, 0, Width, Height).transform;
         var art = UiFactory.CreateRect(card, "Art");
-        UiFactory.Place(art, 40, 40, 400, 280);
+        UiFactory.Place(art, (Width - 400 * ArtScale) / 2f, 24, 400, 280);
+        art.localScale = new Vector3(ArtScale, ArtScale, 1f);
         game.DrawArt(art);
 
-        var title = UiFactory.CreateText(card, game.Title, ArcadeTheme.HeadingSize, ArcadeTheme.Text);
-        UiFactory.Place(title.rectTransform, 470, 40, 450, 110);
-        // Long names shrink to stay inside the card.
-        title.horizontalOverflow = HorizontalWrapMode.Wrap;
-        title.verticalOverflow = VerticalWrapMode.Truncate;
-        title.resizeTextForBestFit = true;
-        title.resizeTextMaxSize = ArcadeTheme.HeadingSize;
+        Line(card, game.Title, 44, ArcadeTheme.Text, true, 232, 64);
         int score = BestScores.Get(game.Id);
-        var best = UiFactory.CreateText(card, game.BestLabel?.Invoke(score) ?? "Best  " + score, ArcadeTheme.BodySize,
-            ArcadeTheme.TextMuted, false);
-        UiFactory.Place(best.rectTransform, 460, 150, 460, 60);
-
-        var play = UiFactory.CreateImage(card, "Play", ArcadeTheme.Primary);
-        UiFactory.Place(play.rectTransform, 540, 230, 300, 100);
-        UiFactory.Stretch(UiFactory.CreateText(play.transform, "PLAY", ArcadeTheme.ButtonSize, ArcadeTheme.Text).rectTransform);
+        Line(card, game.BestLabel?.Invoke(score) ?? "Best  " + score, 32, ArcadeTheme.TextMuted, false, 296, 44);
         return button;
+    }
+
+    // Long text shrinks to stay inside the tile.
+    private static void Line(Transform card, string content, int size, Color color, bool display, float y, float height)
+    {
+        var text = UiFactory.CreateText(card, content, size, color, display);
+        UiFactory.Place(text.rectTransform, 12, y, Width - 24, height);
+        text.horizontalOverflow = HorizontalWrapMode.Wrap;
+        text.verticalOverflow = VerticalWrapMode.Truncate;
+        text.resizeTextForBestFit = true;
+        text.resizeTextMinSize = 20;
+        text.resizeTextMaxSize = size;
     }
 }
