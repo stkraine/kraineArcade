@@ -1,0 +1,5 @@
+{
+    "name": "Karcade.Reversi",
+    "references": ["Karcade.Core", "UnityEngine.UI"],
+    "autoReferenced": false
+}
