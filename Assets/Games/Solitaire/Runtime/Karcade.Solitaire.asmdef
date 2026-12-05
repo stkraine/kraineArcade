@@ -1,0 +1,5 @@
+{
+    "name": "Karcade.Solitaire",
+    "references": ["Karcade.Core", "UnityEngine.UI"],
+    "autoReferenced": false
+}
