@@ -1,0 +1,9 @@
+{
+    "name": "Karcade.FreeCell.Tests",
+    "references": ["Karcade.Core", "Karcade.FreeCell", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "includePlatforms": ["Editor"],
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}
