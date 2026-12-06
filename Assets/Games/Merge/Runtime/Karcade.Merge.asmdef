@@ -1,0 +1,5 @@
+{
+    "name": "Karcade.Merge",
+    "references": ["Karcade.Core", "UnityEngine.UI"],
+    "autoReferenced": false
+}
