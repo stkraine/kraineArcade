@@ -1,0 +1,9 @@
+{
+    "name": "Karcade.Checkers.Tests",
+    "references": ["Karcade.Core", "Karcade.Checkers", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "includePlatforms": ["Editor"],
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}
