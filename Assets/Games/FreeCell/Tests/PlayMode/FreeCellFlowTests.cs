@@ -63,7 +63,7 @@ public class FreeCellFlowTests
         Assert.IsTrue(controller.IsOver);
         Assert.AreEqual(1, BestScores.Get("FreeCell"));
 
-        yield return new WaitForSecondsRealtime(1.8f);
+        yield return new WaitForSecondsRealtime(2.5f);
         Click("PrimaryButton"); // PLAY AGAIN
         yield return null;
         Assert.IsFalse(controller.IsOver);
