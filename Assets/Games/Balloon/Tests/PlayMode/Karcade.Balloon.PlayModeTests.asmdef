@@ -1,0 +1,8 @@
+{
+    "name": "Karcade.Balloon.PlayModeTests",
+    "references": ["Karcade.Core", "Karcade.Balloon", "UnityEngine.TestRunner", "UnityEngine.UI"],
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}
