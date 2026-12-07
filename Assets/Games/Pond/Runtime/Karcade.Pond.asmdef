@@ -1,0 +1,5 @@
+{
+    "name": "Karcade.Pond",
+    "references": ["Karcade.Core", "UnityEngine.UI"],
+    "autoReferenced": false
+}
