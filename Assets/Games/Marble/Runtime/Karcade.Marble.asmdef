@@ -1,0 +1,5 @@
+{
+    "name": "Karcade.Marble",
+    "references": ["Karcade.Core", "UnityEngine.UI"],
+    "autoReferenced": false
+}
