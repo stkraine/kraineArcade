@@ -1,5 +1,4 @@
 using UnityEditor;
-using UnityEditor.Android;
 using UnityEditor.Build;
 using UnityEngine;
 
@@ -24,7 +23,11 @@ public static class AppIconSetup
 
         // Android icons are two layers, the background and the picture in front of it. Unity makes the
         // older square and round versions from them.
-        Fill(AndroidPlatformIconKind.Adaptive, background, foreground);
+        foreach (var kind in PlayerSettings.GetSupportedIconKindsForPlatform(BuildTargetGroup.Android))
+        {
+            Debug.Log("Android icon kind: " + kind + " (" + kind.GetType().Name + ")");
+            if (kind.ToString().Contains("Adaptive")) Fill(kind, background, foreground);
+        }
 
         AssetDatabase.SaveAssets();
         Debug.Log("App icon applied.");
