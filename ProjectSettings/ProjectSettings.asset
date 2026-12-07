@@ -298,8 +298,59 @@ PlayerSettings:
   AndroidAppBundleSizeToValidate: 200
   AndroidReportGooglePlayAppDependencies: 1
   androidSymbolsSizeThreshold: 800
-  m_BuildTargetIcons: []
-  m_BuildTargetPlatformIcons: []
+  m_BuildTargetIcons:
+  - m_BuildTarget: 
+    m_Icons:
+    - serializedVersion: 2
+      m_Icon: {fileID: 2800000, guid: 8c1acf9642125ac4985860ab9fbc086c, type: 3}
+      m_Width: 128
+      m_Height: 128
+      m_Kind: 0
+  m_BuildTargetPlatformIcons:
+  - m_BuildTarget: Android
+    m_Icons:
+    - m_Textures:
+      - {fileID: 2800000, guid: 151cb563f210f58ec810b6b9b7bca827, type: 3}
+      - {fileID: 2800000, guid: 23dd33a9221e57a8180f7d9431b322d6, type: 3}
+      m_Width: 432
+      m_Height: 432
+      m_Kind: 2
+      m_SubKind: 
+    - m_Textures:
+      - {fileID: 2800000, guid: 151cb563f210f58ec810b6b9b7bca827, type: 3}
+      - {fileID: 2800000, guid: 23dd33a9221e57a8180f7d9431b322d6, type: 3}
+      m_Width: 324
+      m_Height: 324
+      m_Kind: 2
+      m_SubKind: 
+    - m_Textures:
+      - {fileID: 2800000, guid: 151cb563f210f58ec810b6b9b7bca827, type: 3}
+      - {fileID: 2800000, guid: 23dd33a9221e57a8180f7d9431b322d6, type: 3}
+      m_Width: 216
+      m_Height: 216
+      m_Kind: 2
+      m_SubKind: 
+    - m_Textures:
+      - {fileID: 2800000, guid: 151cb563f210f58ec810b6b9b7bca827, type: 3}
+      - {fileID: 2800000, guid: 23dd33a9221e57a8180f7d9431b322d6, type: 3}
+      m_Width: 162
+      m_Height: 162
+      m_Kind: 2
+      m_SubKind: 
+    - m_Textures:
+      - {fileID: 2800000, guid: 151cb563f210f58ec810b6b9b7bca827, type: 3}
+      - {fileID: 2800000, guid: 23dd33a9221e57a8180f7d9431b322d6, type: 3}
+      m_Width: 108
+      m_Height: 108
+      m_Kind: 2
+      m_SubKind: 
+    - m_Textures:
+      - {fileID: 2800000, guid: 151cb563f210f58ec810b6b9b7bca827, type: 3}
+      - {fileID: 2800000, guid: 23dd33a9221e57a8180f7d9431b322d6, type: 3}
+      m_Width: 81
+      m_Height: 81
+      m_Kind: 2
+      m_SubKind: 
   m_BuildTargetBatching: []
   m_BuildTargetShaderSettings: []
   m_BuildTargetGraphicsJobs: []
