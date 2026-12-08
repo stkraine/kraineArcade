@@ -4,7 +4,8 @@ Drive a toy cart around the field and soak the other carts with water balloons. 
 on the classic top-down "tank" shooter: no explosions, nothing is hurt, and the balloons only splash.
 
 - Drive with the thumb pad on the left (or WASD / arrow keys). Tap anywhere on the field to throw a
-  balloon that way, or press **THROW** to throw at the nearest cart in sight. Tapping near a cart aims at it.
+  balloon that way, or press **THROW** to throw straight out of the turret, which faces the way you last
+  drove or threw. There is no aim assist: lining up the shot is up to you.
 - Balloons bounce off walls once and pop on the second wall, so you can bank shots round corners.
 - Your own balloons never splash you, and other carts' balloons do not splash each other.
   Balloons that meet in the air pop each other. Up to three of yours can be in the air at once.

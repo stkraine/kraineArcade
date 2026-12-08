@@ -114,12 +114,25 @@ public class SplashWorldTests
     }
 
     [Test]
-    public void ThrowingNearAnOpponentAimsAtIt()
+    public void ABalloonGoesExactlyWhereItIsAimedEvenNearAnOpponent()
     {
         var world = World((7, 4, '1'));
-        world.Throw(new Vector2(7f, 4.9f)); // near, but not on it
-        var toEnemy = world.Enemies[0].Position - world.Player.Position;
-        Assert.That(world.Shots[0].Velocity.normalized.x, Is.EqualTo(toEnemy.normalized.x).Within(0.02f));
+        var target = new Vector2(7f, 4.9f); // near the opponent, but not on it
+        world.Throw(target);
+        var aimed = (target - world.Player.Position).normalized;
+        Assert.That(world.Shots[0].Velocity.normalized.x, Is.EqualTo(aimed.x).Within(0.001f));
+        Assert.That(world.Shots[0].Velocity.normalized.y, Is.EqualTo(aimed.y).Within(0.001f));
+    }
+
+    [Test]
+    public void TheThrowButtonFollowsTheTurretNotTheOpponent()
+    {
+        var world = World((7, 4, '1'));
+        world.Player.AimAngle = 180f; // pointing left, away from the opponent
+        Assert.IsTrue(world.ThrowAhead());
+        Assert.Less(world.Shots[0].Velocity.x, 0f);
+        Assert.AreEqual(0f, world.Shots[0].Velocity.y, 0.001f);
+        Assert.AreEqual(180f, Mathf.Abs(world.Player.AimAngle), 0.01f);
     }
 
     [Test]

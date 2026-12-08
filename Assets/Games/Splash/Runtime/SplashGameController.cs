@@ -61,11 +61,11 @@ public class SplashGameController : GameShell
         World.Throw(target);
     }
 
-    /// <summary>The FIRE button.</summary>
+    /// <summary>The THROW button: straight out of the turret.</summary>
     public void Fire()
     {
         if (IsPaused || Phase != SplashPhase.Playing) return;
-        World.Throw(World.AutoTarget());
+        World.ThrowAhead();
     }
 
     private void Update()

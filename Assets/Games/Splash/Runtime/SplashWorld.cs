@@ -101,9 +101,6 @@ public class SplashWorld
     public bool Throw(Vector2 target)
     {
         if (PlayerWasHit || Player.Cooldown > 0f || PlayerShots >= MaxPlayerShots) return false;
-        var near = Enemies.Where(e => e.Alive && (e.Position - target).magnitude < 0.9f)
-            .OrderBy(e => (e.Position - target).sqrMagnitude).FirstOrDefault();
-        if (near != null) target = near.Position;
         var aim = target - Player.Position;
         if (aim.magnitude < 0.1f) return false;
 
@@ -117,13 +114,8 @@ public class SplashWorld
         return true;
     }
 
-    /// <summary>Where the FIRE button throws: the nearest opponent in sight, else straight ahead.</summary>
-    public Vector2 AutoTarget()
-    {
-        var target = Enemies.Where(e => e.Alive && Clear(Player.Position, e.Position))
-            .OrderBy(e => (e.Position - Player.Position).sqrMagnitude).FirstOrDefault();
-        return target != null ? target.Position : Player.Position + Player.AimDirection * 3f;
-    }
+    /// <summary>Throws the way the turret already points. The player does all the aiming.</summary>
+    public bool ThrowAhead() => Throw(Player.Position + Player.AimDirection);
 
     // ---- the simulation ---------------------------------------------------------------------------------
 
