@@ -5,9 +5,10 @@ using UnityEngine.UI;
 /// <summary>Draws the field, carts and balloons, splashes, the thumb pad and the pause and results screens.</summary>
 public class SplashView : MonoBehaviour
 {
-    private const float Unit = 100f; // design units per field unit
+    private const float Unit = 90f; // design units per field unit
     private const float SoakTime = 0.7f;
     private const float ResultsDelay = 0.6f;
+    private const float ControlsHeight = 500f;
 
     private class Droplet
     {
@@ -41,8 +42,7 @@ public class SplashView : MonoBehaviour
         var root = UiFactory.CreateScreen("SplashCanvas");
         float width = SplashWorld.Width * Unit, height = SplashWorld.Height * Unit;
         var header = UiFactory.CreateBand(root, "Header", 0f, 340);
-        var field = UiFactory.CreateBand(root, "Field", 0.5f, height);
-        var controls = UiFactory.CreateBand(root, "Controls", 1f, 380);
+        var controls = UiFactory.CreateBand(root, "Controls", 1f, ControlsHeight);
 
         UiFactory.Place(UiFactory.CreateText(header, "Splash Carts", 72, ArcadeTheme.Text).rectTransform,
             0, 20, UiFactory.Width, 120);
@@ -50,10 +50,11 @@ public class SplashView : MonoBehaviour
         _hearts = UiFactory.CreateStatTile(header, "HEARTS", 380, 160, 320, 160, 60);
         _best = UiFactory.CreateStatTile(header, "BEST", 720, 160, 320, 160, 60);
 
-        var floor = UiFactory.CreateImage(field, "Floor", SplashArt.Floor, 36f);
+        // The field sits right under the header, which leaves the thumbs plenty of room at the bottom.
+        var floor = UiFactory.CreateImage(root, "Floor", SplashArt.Floor, 36f);
         floor.raycastTarget = true;
         _field = floor.rectTransform;
-        UiFactory.Place(_field, (UiFactory.Width - width) / 2f, 0, width, height);
+        UiFactory.Place(_field, (UiFactory.Width - width) / 2f, 340, width, height);
         floor.gameObject.AddComponent<ArenaTap>().Tapped += _controller.Throw;
         for (int x = 0; x < SplashWorld.Width; x++)
             for (int y = 0; y < SplashWorld.Height; y++)
@@ -71,21 +72,22 @@ public class SplashView : MonoBehaviour
         _cheer = UiFactory.CreateText(_cheerBacking.transform, "", 84, ArcadeTheme.Text);
         UiFactory.Stretch(_cheer.rectTransform);
 
-        var pad = UiFactory.CreateImage(controls, "Stick", ArcadeTheme.Panel, 170f);
+        // A big pad, in from the corner so a thumb can reach all round it.
+        var pad = UiFactory.CreateImage(controls, "Stick", ArcadeTheme.Panel, 235f);
         pad.raycastTarget = true;
-        UiFactory.Place(pad.rectTransform, 50, 30, 340, 340);
-        var knob = UiFactory.CreateImage(pad.transform, "Knob", ArcadeTheme.Control, 70f);
+        UiFactory.Place(pad.rectTransform, 90, 10, 470, 470);
+        var knob = UiFactory.CreateImage(pad.transform, "Knob", ArcadeTheme.Control, 100f);
         knob.rectTransform.anchorMin = knob.rectTransform.anchorMax = knob.rectTransform.pivot = new Vector2(0.5f, 0.5f);
-        knob.rectTransform.sizeDelta = new Vector2(150, 150);
+        knob.rectTransform.sizeDelta = new Vector2(200, 200);
         knob.rectTransform.anchoredPosition = Vector2.zero;
         _stick = pad.gameObject.AddComponent<StickPad>();
         _stick.Knob = knob.rectTransform;
 
         var fire = UiFactory.CreateButton(controls, "FireButton", "THROW", ButtonRole.Primary, 52);
-        UiFactory.Place((RectTransform)fire.transform, 470, 40, 560, 150);
+        UiFactory.Place((RectTransform)fire.transform, 640, 40, 400, 270);
         fire.gameObject.AddComponent<TouchDown>().Pressed = _controller.Fire;
         var pause = UiFactory.CreateButton(controls, "PauseButton", "PAUSE", ButtonRole.Secondary);
-        UiFactory.Place((RectTransform)pause.transform, 470, 220, 560, 130);
+        UiFactory.Place((RectTransform)pause.transform, 640, 340, 400, 120);
         pause.onClick.AddListener(() => _controller.SetPaused(true));
 
         _modal = ArcadeModal.Create(root, () =>

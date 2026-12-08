@@ -34,7 +34,7 @@ public class SplashFlowTests
 
         // THROW reacts as soon as a finger touches it.
         Object.FindObjectsByType<TouchDown>().First(t => t.name == "FireButton").Pressed();
-        Assert.AreEqual(1, controller.World.PlayerShots, "THROW fires at the opponent.");
+        Assert.AreEqual(1, controller.World.PlayerShots, "THROW fires out of the turret.");
 
         Click("PauseButton");
         yield return null;
