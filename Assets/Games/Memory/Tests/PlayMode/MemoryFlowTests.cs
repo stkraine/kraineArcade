@@ -40,6 +40,23 @@ public class MemoryFlowTests
         yield return null;
         var controller = Object.FindAnyObjectByType<MemoryGameController>();
 
+        // Every card shows first, and taps wait until they are turned over.
+        Assert.IsTrue(controller.IsPreviewing);
+        yield return new WaitForSeconds(0.4f); // the flip takes a moment
+        Assert.IsTrue(PictureShowing(0));
+        controller.Tap(0);
+        Assert.AreEqual(CardState.FaceDown, controller.Game.State(0));
+
+        // Pausing hides the cards and holds the look.
+        Click("PauseButton");
+        yield return new WaitForSecondsRealtime(0.5f);
+        Assert.IsFalse(PictureShowing(0));
+        Assert.IsTrue(controller.IsPreviewing);
+        Click("PrimaryButton"); // KEEP GOING
+        yield return new WaitForSeconds(MemoryGameController.PreviewSeconds(6) + 0.5f);
+        Assert.IsFalse(controller.IsPreviewing);
+        Assert.IsFalse(PictureShowing(0));
+
         // One wasted move, then quit: an unfinished run must not become the best.
         controller.Tap(0);
         controller.Tap(Enumerable.Range(1, 11).First(i => controller.Game.Picture(i) != controller.Game.Picture(0)));
@@ -81,12 +98,17 @@ public class MemoryFlowTests
 
     private static void Solve(MemoryGameController controller)
     {
+        controller.EndPreview();
         var game = controller.Game;
         foreach (var pair in Enumerable.Range(0, game.CardCount).GroupBy(game.Picture))
             foreach (var card in pair)
                 controller.Tap(card);
         Assert.IsTrue(game.IsWon);
     }
+
+    private static bool PictureShowing(int card) =>
+        GameObject.Find("Card" + card).GetComponentsInChildren<Image>().Any(i => i.sprite == MemoryArt.Picture(
+            Object.FindAnyObjectByType<MemoryGameController>().Game.Picture(card)) && i.enabled);
 
     private static void Click(string name)
     {

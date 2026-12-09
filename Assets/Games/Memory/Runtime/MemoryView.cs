@@ -19,7 +19,7 @@ public class MemoryView : MonoBehaviour
     private MemoryGameController _controller;
     private RectTransform _field, _board;
     private Card[] _cards;
-    private Text _moves, _pairs, _best;
+    private Text _title, _moves, _pairs, _best;
     private ArcadeModal _modal;
     private bool _showingOver;
     private float _wonAge;
@@ -32,8 +32,8 @@ public class MemoryView : MonoBehaviour
         _field = UiFactory.CreateBand(root, "Field", 0.5f, 1250);
         var controls = UiFactory.CreateBand(root, "Controls", 1f, 240);
 
-        UiFactory.Place(UiFactory.CreateText(header, "Memory Match", 72, ArcadeTheme.Text).rectTransform,
-            0, 20, UiFactory.Width, 120);
+        _title = UiFactory.CreateText(header, "Memory Match", 72, ArcadeTheme.Text);
+        UiFactory.Place(_title.rectTransform, 0, 20, UiFactory.Width, 120);
         _moves = UiFactory.CreateStatTile(header, "MOVES", 90, 160, 280, 160, 60);
         _pairs = UiFactory.CreateStatTile(header, "PAIRS", 400, 160, 280, 160, 60);
         _best = UiFactory.CreateStatTile(header, "BEST", 710, 160, 280, 160, 60);
@@ -124,11 +124,14 @@ public class MemoryView : MonoBehaviour
     public void Render()
     {
         var game = _controller.Game;
+        // Pausing hides the cards, so it cannot be used for a longer look.
+        bool peek = _controller.IsPreviewing && !_controller.IsPaused;
+        _title.text = _controller.IsPreviewing ? "Look carefully!" : "Memory Match";
         for (int i = 0; i < _cards.Length; i++)
         {
             var card = _cards[i];
             var state = game.State(i);
-            bool front = state != CardState.FaceDown;
+            bool front = peek || state != CardState.FaceDown;
             if (front != card.ShowsFront)
             {
                 card.ShowsFront = front;
