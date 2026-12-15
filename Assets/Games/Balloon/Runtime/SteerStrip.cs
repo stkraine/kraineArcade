@@ -19,12 +19,19 @@ public class SteerStrip : MonoBehaviour, IPointerDownHandler, IDragHandler, IPoi
         if (Knob != null) Knob.anchoredPosition = Vector2.zero;
     }
 
+    /// <summary>
+    /// How far left or right of the middle of the strip a touch is, from -1 to 1. The point is measured from
+    /// the strip's pivot, which is its top-left corner here, so the middle has to be subtracted first.
+    /// </summary>
+    public static float Offset(Rect rect, Vector2 local) =>
+        Mathf.Clamp((local.x - rect.center.x) / (rect.width / 2f), -1f, 1f);
+
     private void Track(PointerEventData eventData)
     {
         var strip = (RectTransform)transform;
         if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(strip, eventData.position,
                 eventData.pressEventCamera, out var local)) return;
-        float offset = Mathf.Clamp(local.x / (strip.rect.width / 2f), -1f, 1f);
+        float offset = Offset(strip.rect, local);
         if (Knob != null) Knob.anchoredPosition = new Vector2(offset * strip.rect.width * 0.4f, 0f);
         Value = Mathf.Abs(offset) < DeadZone ? 0f : offset;
     }

@@ -2,6 +2,7 @@ using System.Collections;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -70,6 +71,34 @@ public class MarbleFlowTests
         yield return null;
         yield return null;
         Assert.AreEqual(SceneNames.Home, SceneManager.GetActiveScene().name);
+    }
+
+    [UnityTest]
+    public IEnumerator TouchingThePadWhereItIsDrawnReadsAsTheMiddleAndTheEdges()
+    {
+        SceneManager.LoadScene(SceneNames.Home);
+        yield return null;
+        yield return null;
+        Click("PlayMarbleMazeButton");
+        yield return null;
+        yield return null;
+        var pad = Object.FindAnyObjectByType<TiltPad>(FindObjectsInactive.Include);
+        var corners = new Vector3[4];
+        ((RectTransform)pad.transform).GetWorldCorners(corners);
+        var centre = (corners[0] + corners[2]) / 2f;
+
+        Touch(pad.gameObject, centre);
+        Assert.AreEqual(0f, pad.Value.magnitude, 0.05f, "the middle of the pad is no tilt");
+        Touch(pad.gameObject, Vector3.Lerp(centre, (corners[2] + corners[3]) / 2f, 0.8f));
+        Assert.Greater(pad.Value.x, 0.7f, "near the right edge tilts right");
+        Touch(pad.gameObject, Vector3.Lerp(centre, (corners[0] + corners[3]) / 2f, 0.8f));
+        Assert.Greater(pad.Value.y, 0.7f, "near the bottom tilts down the screen");
+    }
+
+    private static void Touch(GameObject target, Vector3 screenPoint)
+    {
+        var data = new PointerEventData(EventSystem.current) { position = screenPoint };
+        ExecuteEvents.Execute(target, data, ExecuteEvents.pointerDownHandler);
     }
 
     private static void Click(string name)

@@ -2,6 +2,7 @@ using System.Collections;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -75,6 +76,34 @@ public class BalloonFlowTests
         yield return null;
         yield return null;
         Assert.AreEqual(SceneNames.Home, SceneManager.GetActiveScene().name);
+    }
+
+    [UnityTest]
+    public IEnumerator TouchingTheStripWhereItIsDrawnReadsAsTheMiddleAndTheSides()
+    {
+        SceneManager.LoadScene(SceneNames.Home);
+        yield return null;
+        yield return null;
+        Click("PlayBalloonFloatButton");
+        yield return null;
+        yield return null;
+        var strip = Object.FindAnyObjectByType<SteerStrip>(FindObjectsInactive.Include);
+        var corners = new Vector3[4];
+        ((RectTransform)strip.transform).GetWorldCorners(corners);
+        var centre = (corners[0] + corners[2]) / 2f;
+
+        Touch(strip.gameObject, centre);
+        Assert.AreEqual(0f, strip.Value, 0.05f, "the middle of the strip is straight up");
+        Touch(strip.gameObject, Vector3.Lerp(centre, (corners[2] + corners[3]) / 2f, 0.8f));
+        Assert.Greater(strip.Value, 0.7f, "the right side steers right");
+        Touch(strip.gameObject, Vector3.Lerp(centre, (corners[0] + corners[1]) / 2f, 0.8f));
+        Assert.Less(strip.Value, -0.7f, "the left side steers left");
+    }
+
+    private static void Touch(GameObject target, Vector3 screenPoint)
+    {
+        var data = new PointerEventData(EventSystem.current) { position = screenPoint };
+        ExecuteEvents.Execute(target, data, ExecuteEvents.pointerDownHandler);
     }
 
     private static void Click(string name)
